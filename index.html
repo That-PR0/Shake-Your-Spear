@@ -3,21 +3,41 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="theme-color" content="#fbf7f0" />
+    <meta name="theme-color" content="#ffffff" />
     <meta
       name="description"
       content="Turn everyday writing into Shakespearean-style language."
     />
     <title>Shake Your Spear — Shakespearean Translator</title>
+    <script>
+      try {
+        const savedTheme = localStorage.getItem("theme");
+        if (savedTheme === "light" || savedTheme === "dark")
+          document.documentElement.dataset.theme = savedTheme;
+      } catch (error) {
+        console.warn("Could not load the saved theme preference.", error);
+      }
+    </script>
     <style>
       :root {
-        --paper: #fbf7f0;
-        --ink: #29251f;
-        --muted: #756d61;
-        --line: #ded5c8;
-        --accent: #8b3f35;
-        --panel: #fffdf9;
-        --soft: #f1e9dd;
+        color-scheme: light;
+        --paper: #fff;
+        --ink: #111;
+        --muted: #555;
+        --line: #ccc;
+        --accent: #111;
+        --panel: #fff;
+        --soft: #f5f5f5;
+      }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --paper: #111;
+        --ink: #fff;
+        --muted: #bbb;
+        --line: #555;
+        --accent: #fff;
+        --panel: #181818;
+        --soft: #222;
       }
       * {
         box-sizing: border-box;
@@ -28,9 +48,7 @@
         min-height: 100vh;
         background: var(--paper);
         color: var(--ink);
-        font:
-          16px/1.55 Georgia,
-          serif;
+        font: 16px/1.5 Arial, sans-serif;
       }
       button,
       textarea,
@@ -38,17 +56,23 @@
         font: inherit;
       }
       .page {
-        width: min(1100px, calc(100% - 36px));
+        width: min(900px, calc(100% - 32px));
         margin: auto;
       }
       header {
         display: flex;
         justify-content: space-between;
-        padding: 18px 0;
+        align-items: center;
+        padding: 12px 0;
         border-bottom: 1px solid var(--line);
         font:
           14px Arial,
           sans-serif;
+      }
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
       }
       .brand {
         font-weight: 800;
@@ -59,29 +83,33 @@
         color: var(--muted);
         text-decoration: none;
       }
+      .theme-toggle {
+        padding: 6px 9px;
+        border: 1px solid var(--line);
+        border-radius: 2px;
+        background: var(--panel);
+        color: var(--ink);
+        font: 12px Arial, sans-serif;
+        cursor: pointer;
+      }
+      .theme-toggle:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+      }
       .intro {
         text-align: center;
-        padding: 45px 0 28px;
-      }
-      .eyebrow {
-        color: var(--accent);
-        font:
-          700 11px Arial,
-          sans-serif;
-        letter-spacing: 2px;
-        text-transform: uppercase;
+        padding: 24px 0 16px;
       }
       h1 {
-        margin: 8px 0;
-        font-size: clamp(34px, 6vw, 54px);
-        line-height: 1.08;
+        margin: 0;
+        font-size: 30px;
+        line-height: 1.2;
       }
-      .subtitle {
-        color: var(--muted);
-        font-size: 17px;
-      }
-      .toolbar,
-      .bottom {
+      .toolbar {
         display: flex;
         justify-content: space-between;
         align-items: center;
@@ -98,13 +126,13 @@
         font-size: 13px;
       }
       .style-control select {
-        padding: 8px;
+        padding: 6px;
         border: 1px solid var(--line);
-        border-radius: 8px;
+        border-radius: 2px;
         background: var(--panel);
+        color: var(--ink);
       }
-      .examples,
-      .actions {
+      .examples {
         display: flex;
         gap: 7px;
         flex-wrap: wrap;
@@ -112,8 +140,8 @@
       .example,
       .btn {
         border: 1px solid var(--line);
-        border-radius: 7px;
-        padding: 7px 10px;
+        border-radius: 2px;
+        padding: 6px 9px;
         background: var(--soft);
         color: var(--ink);
         font:
@@ -122,27 +150,24 @@
         cursor: pointer;
       }
       .example {
-        border-radius: 999px;
-        background: transparent;
-        color: var(--muted);
+        background: var(--panel);
       }
       .example:hover,
       .btn:hover:not(:disabled) {
         border-color: var(--accent);
-        color: var(--accent);
+        background: var(--soft);
       }
       .translator {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 14px;
+        gap: 10px;
       }
       .panel {
         min-width: 0;
         overflow: hidden;
         border: 1px solid var(--line);
-        border-radius: 13px;
+        border-radius: 2px;
         background: var(--panel);
-        box-shadow: 0 5px 18px #38251508;
       }
       .panel-head,
       .panel-foot {
@@ -150,15 +175,13 @@
         justify-content: space-between;
         align-items: center;
         gap: 10px;
-        padding: 12px 15px;
+        padding: 10px 12px;
         font:
           700 12px Arial,
           sans-serif;
       }
       .panel-head {
         border-bottom: 1px solid var(--line);
-        text-transform: uppercase;
-        letter-spacing: 0.4px;
       }
       .panel-head span,
       .panel-foot {
@@ -169,65 +192,43 @@
         width: 100%;
         min-height: 260px;
         resize: vertical;
-        padding: 16px;
+        padding: 12px;
         border: 0;
         outline: 0;
         background: transparent;
         color: var(--ink);
-        font:
-          17px/1.65 Georgia,
-          serif;
+        font: 15px/1.5 Arial, sans-serif;
       }
       textarea::placeholder {
-        color: #aaa094;
+        color: var(--muted);
+      }
+      textarea:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: -2px;
       }
       .panel-foot {
         border-top: 1px solid var(--line);
         font-weight: 400;
       }
+      .source-foot {
+        justify-content: flex-end;
+      }
       .btn.primary {
         background: var(--accent);
         border-color: var(--accent);
-        color: white;
+        color: var(--paper);
       }
       .btn:disabled {
         opacity: 0.45;
         cursor: not-allowed;
       }
-      .bottom {
-        margin: 14px 0 0;
-      }
-      .hint,
       .status {
         font-size: 12px;
         color: var(--muted);
       }
-      .notes {
-        margin: 25px 0 34px;
-        padding: 14px 17px;
-        border-left: 3px solid var(--accent);
-        background: #f3ece2;
-        color: var(--muted);
-        font-size: 13px;
-      }
-      .notes strong {
-        color: var(--ink);
-      }
-      footer {
-        padding: 18px 0 25px;
-        border-top: 1px solid var(--line);
-        text-align: center;
-        color: var(--muted);
-        font:
-          12px Arial,
-          sans-serif;
-      }
       @media (max-width: 720px) {
         .translator {
           grid-template-columns: 1fr;
-        }
-        .intro {
-          padding: 32px 0 22px;
         }
         textarea {
           min-height: 185px;
@@ -236,25 +237,45 @@
           width: 100%;
         }
       }
+      @media (max-width: 420px) {
+        header {
+          gap: 10px;
+        }
+        .header-actions {
+          gap: 10px;
+        }
+        .github {
+          font-size: 12px;
+        }
+      }
     </style>
   </head>
   <body>
     <div class="page">
       <header>
-        <a class="brand" href="#">Shake Your Spear</a
-        ><a
-          class="github"
-          href="https://github.com/That-PR0/Shake-Your-Spear"
-          target="_blank"
-          rel="noopener noreferrer"
-          >View on GitHub ↗</a
-        >
+        <a class="brand" href="#">Shake Your Spear</a>
+        <div class="header-actions">
+          <button
+            class="theme-toggle"
+            id="theme-toggle"
+            type="button"
+            aria-label="Switch to dark mode"
+            aria-pressed="false"
+          >
+            Dark mode
+          </button>
+          <a
+            class="github"
+            href="https://github.com/That-PR0/Shake-Your-Spear"
+            target="_blank"
+            rel="noopener noreferrer"
+            >GitHub</a
+          >
+        </div>
       </header>
       <main>
         <section class="intro">
-          <p class="eyebrow">A little linguistic theatre</p>
           <h1>Shakespearean Translator</h1>
-          <p class="subtitle">Give thy everyday words a most dramatic turn.</p>
         </section>
         <div class="toolbar">
           <label class="style-control" for="style"
@@ -264,7 +285,7 @@
               <option value="dramatic">Extra dramatic</option>
             </select></label
           >
-          <div class="examples" aria-label="Try an example">
+          <div class="examples" aria-label="Examples">
             <button
               class="example"
               data-example="How are you? I hope you are having a wonderful day."
@@ -294,12 +315,11 @@
             </div>
             <textarea
               id="source"
-              placeholder="Write something worthy of the stage..."
+              placeholder="Enter text to translate"
               spellcheck="true"
             ></textarea>
-            <div class="panel-foot">
-              <span>Enter thy words here</span
-              ><button class="btn" id="clear" type="button">Clear</button>
+            <div class="panel-foot source-foot">
+              <button class="btn" id="clear" type="button">Clear</button>
             </div>
           </div>
           <div class="panel">
@@ -309,7 +329,7 @@
             </div>
             <textarea
               id="result"
-              placeholder="Thy translation shall appear here..."
+              placeholder="Translation will appear here"
               readonly
               aria-live="polite"
             ></textarea>
@@ -326,22 +346,7 @@
             </div>
           </div>
         </section>
-        <div class="bottom">
-          <span class="hint">Translations update as thou writest.</span
-          ><button class="btn" id="random" type="button">
-            ✦ Generate a sentence
-          </button>
-        </div>
-        <aside class="notes">
-          <strong>A note from the scribe:</strong> This is a playful, rule-based
-          interpretation inspired by Shakespearean language—not a historically
-          exact translation. Context matters, so some modern wording may remain
-          unchanged.
-        </aside>
       </main>
-      <footer>
-        Made for amusement, wordplay, and a touch of theatrical flair.
-      </footer>
     </div>
     <script>
       const phraseRules = [
@@ -558,14 +563,36 @@
         count = document.querySelector("#count"),
         copy = document.querySelector("#copy"),
         status = document.querySelector("#status"),
-        style = document.querySelector("#style");
-      const randomSentences = [
-        "How are you? I hope you are having a wonderful day.",
-        "I don't know what you are doing, but I love it!",
-        "Please give me my money before tomorrow.",
-        "My friend, this is the greatest idea I have ever heard.",
-        "Why are you angry? Come and eat with us tonight.",
-      ];
+        style = document.querySelector("#style"),
+        themeToggle = document.querySelector("#theme-toggle"),
+        themeColor = document.querySelector('meta[name="theme-color"]');
+      function setTheme(theme, save = true) {
+        document.documentElement.dataset.theme = theme;
+        const isDark = theme === "dark";
+        themeColor.content = isDark ? "#111111" : "#ffffff";
+        themeToggle.textContent = isDark ? "Light mode" : "Dark mode";
+        themeToggle.setAttribute(
+          "aria-label",
+          `Switch to ${isDark ? "light" : "dark"} mode`,
+        );
+        themeToggle.setAttribute("aria-pressed", String(isDark));
+        if (save) {
+          try {
+            localStorage.setItem("theme", theme);
+          } catch (error) {
+            console.warn("Could not save the theme preference.", error);
+          }
+        }
+      }
+      const initialTheme =
+        document.documentElement.dataset.theme ||
+        "light";
+      setTheme(initialTheme, false);
+      themeToggle.addEventListener("click", () => {
+        setTheme(
+          document.documentElement.dataset.theme === "dark" ? "light" : "dark",
+        );
+      });
       function matchCase(original, replacement) {
         if (original.toUpperCase() === original && /[A-Z]/.test(original))
           return replacement.toUpperCase();
@@ -603,12 +630,6 @@
       style.addEventListener("change", update);
       document.querySelector("#clear").addEventListener("click", () => {
         source.value = "";
-        update();
-        source.focus();
-      });
-      document.querySelector("#random").addEventListener("click", () => {
-        source.value =
-          randomSentences[Math.floor(Math.random() * randomSentences.length)];
         update();
         source.focus();
       });
