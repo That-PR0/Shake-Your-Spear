@@ -5,7 +5,8 @@ A small, playful website that turns everyday writing into Shakespearean-style la
 ## Run it
 
 Open `index.html` in a modern web browser. There is no build step, server, installation, or API key required; the translator runs locally in the browser.
-Or open that-pr0.github.io/Shake-Your-Spear/
+
+Or open [the github page](https://that-pr0.github.io/Shake-Your-Spear/)
 ## Features
 
 - Live translation as you type
