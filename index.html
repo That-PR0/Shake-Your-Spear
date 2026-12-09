@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="theme-color" content="#fbf7f0" />
+    <meta name="theme-color" content="#ffffff" />
     <meta
       name="description"
       content="Turn everyday writing into Shakespearean-style language."
@@ -13,11 +13,11 @@
       :root {
         --paper: #fbf7f0;
         --ink: #29251f;
-        --muted: #756d61;
-        --line: #ded5c8;
-        --accent: #8b3f35;
-        --panel: #fffdf9;
-        --soft: #f1e9dd;
+        --muted: #555;
+        --line: #ccc;
+        --accent: #111;
+        --panel: #fff;
+        --soft: #f5f5f5;
       }
       * {
         box-sizing: border-box;
@@ -44,20 +44,44 @@
       header {
         display: flex;
         justify-content: space-between;
+        align-items: center;
         padding: 18px 0;
         border-bottom: 1px solid var(--line);
         font:
           14px Arial,
           sans-serif;
       }
+      .repo-links {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
       .brand {
         font-weight: 800;
         color: var(--ink);
         text-decoration: none;
       }
-      .github {
+      .repo-link {
+        display: inline-flex;
         color: var(--muted);
-        text-decoration: none;
+        line-height: 0;
+      }
+      .repo-link:hover {
+        color: var(--ink);
+      }
+      .repo-link:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 3px;
+      }
+      .repo-link svg {
+        width: 24px;
+        height: 24px;
+      }
+      .repo-link.github svg {
+        fill: currentColor;
+      }
+      .repo-link.codeberg svg {
+        fill: #2185d0;
       }
       .intro {
         text-align: center;
@@ -241,20 +265,108 @@
   <body>
     <div class="page">
       <header>
-        <a class="brand" href="#">Shake Your Spear</a
-        ><a
-          class="github"
-          href="https://github.com/That-PR0/Shake-Your-Spear"
-          target="_blank"
-          rel="noopener noreferrer"
-          >View on GitHub ↗</a
-        >
+        <a class="brand" href="#">Shake Your Spear</a>
+        <nav class="repo-links" aria-label="Project repositories">
+          <a
+            class="repo-link github"
+            href="https://github.com/That-PR0/Shake-Your-Spear"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="GitHub repository"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path
+                d="M10.226 17.284c-2.965-.36-5.054-2.493-5.054-5.256 0-1.123.404-2.336 1.078-3.144-.292-.741-.247-2.314.09-2.965.898-.112 2.111.36 2.83 1.01.853-.269 1.752-.404 2.853-.404 1.1 0 1.999.135 2.807.382.696-.629 1.932-1.1 2.83-.988.315.606.36 2.179.067 2.942.72.854 1.101 2 1.101 3.167 0 2.763-2.089 4.852-5.098 5.234.763.494 1.28 1.572 1.28 2.807v2.336c0 .674.561 1.056 1.235.786 4.066-1.55 7.255-5.615 7.255-10.646C23.5 6.188 18.334 1 11.978 1 5.62 1 .5 6.188.5 12.545c0 4.986 3.167 9.12 7.435 10.669.606.225 1.19-.18 1.19-.786V20.63a2.9 2.9 0 0 1-1.078.224c-1.483 0-2.359-.808-2.987-2.313-.247-.607-.517-.966-1.034-1.033-.27-.023-.359-.135-.359-.27 0-.27.45-.471.898-.471.652 0 1.213.404 1.797 1.235.45.651.921.943 1.483.943.561 0 .92-.202 1.437-.719.382-.381.674-.718.944-.943"
+              />
+            </svg>
+          </a>
+          <a
+            class="repo-link codeberg"
+            href="https://codeberg.org/That_PR0/Shake-Your-Spear"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Codeberg repository"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              xmlns:xlink="http://www.w3.org/1999/xlink"
+              width="16"
+              height="16"
+              viewBox="0 0 4.233 4.233"
+              aria-hidden="true"
+            >
+              <defs>
+                <linearGradient
+                  xlink:href="#cb-logo__b"
+                  id="cb-logo__c"
+                  x1="42519.285"
+                  x2="42575.336"
+                  y1="-7078.789"
+                  y2="-6966.931"
+                  gradientUnits="userSpaceOnUse"
+                />
+                <linearGradient id="cb-logo__b">
+                  <stop
+                    offset="0"
+                    style="stop-color: #2185d0; stop-opacity: 0"
+                  />
+                  <stop
+                    offset=".495"
+                    style="stop-color: #2185d0; stop-opacity: 0.30000001"
+                  />
+                  <stop
+                    offset="1"
+                    style="stop-color: #2185d0; stop-opacity: 0.30000001"
+                  />
+                </linearGradient>
+              </defs>
+              <path
+                d="M42519.285-7078.79a.76.568 0 0 0-.738.675l33.586 125.888a87.2 87.2 0 0 0 39.381-33.763l-71.565-92.52a.76.568 0 0 0-.664-.28"
+                style="
+                  font-variation-settings: normal;
+                  opacity: 1;
+                  vector-effect: none;
+                  fill: url(#cb-logo__c);
+                  fill-opacity: 1;
+                  stroke: none;
+                  stroke-width: 3.67846;
+                  stroke-linecap: butt;
+                  stroke-linejoin: miter;
+                  stroke-miterlimit: 2;
+                  stroke-dasharray: none;
+                  stroke-dashoffset: 0;
+                  stroke-opacity: 1;
+                  paint-order: stroke markers fill;
+                  stop-color: #000;
+                  stop-opacity: 1;
+                "
+                transform="translate(-1030.156 172.97)scale(.02428)"
+              />
+              <path
+                d="M11249.461-1883.696c-12.74 0-23.067 10.327-23.067 23.067 0 4.334 1.22 8.58 3.522 12.251l19.232-24.863c.138-.18.486-.18.624 0l19.233 24.864a23.07 23.07 0 0 0 3.523-12.252c0-12.74-10.327-23.067-23.067-23.067"
+                style="
+                  opacity: 1;
+                  fill: #2185d0;
+                  fill-opacity: 1;
+                  stroke-width: 17.0055;
+                  paint-order: markers fill stroke;
+                  stop-color: #000;
+                "
+                transform="translate(-1030.156 172.97)scale(.09176)"
+              />
+            </svg>
+          </a>
+        </nav>
       </header>
       <main>
         <section class="intro">
-          <p class="eyebrow">A little linguistic theatre</p>
           <h1>Shakespearean Translator</h1>
-          <p class="subtitle">Give thy everyday words a most dramatic turn.</p>
         </section>
         <div class="toolbar">
           <label class="style-control" for="style"
@@ -289,7 +401,7 @@
         <section class="translator" aria-label="Shakespearean translator">
           <div class="panel">
             <div class="panel-head">
-              <label for="source">Modern English</label
+              <label for="source">English</label
               ><span id="count">0 characters</span>
             </div>
             <textarea
@@ -298,14 +410,12 @@
               spellcheck="true"
             ></textarea>
             <div class="panel-foot">
-              <span>Enter thy words here</span
-              ><button class="btn" id="clear" type="button">Clear</button>
+              <button class="btn" id="clear" type="button">Clear</button>
             </div>
           </div>
           <div class="panel">
             <div class="panel-head">
-              <label for="result">Shakespearean English</label
-              ><span>Live translation</span>
+              <label for="result">Shakespearean</label>
             </div>
             <textarea
               id="result"
@@ -327,8 +437,7 @@
           </div>
         </section>
         <div class="bottom">
-          <span class="hint">Translations update as thou writest.</span
-          ><button class="btn" id="random" type="button">
+          <button class="btn" id="random" type="button">
             ✦ Generate a sentence
           </button>
         </div>
@@ -339,9 +448,6 @@
           unchanged.
         </aside>
       </main>
-      <footer>
-        Made for amusement, wordplay, and a touch of theatrical flair.
-      </footer>
     </div>
     <script>
       const phraseRules = [
