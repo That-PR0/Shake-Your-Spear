@@ -1,17 +1,25 @@
 # Shake Your Spear
 
-A small, playful website that turns everyday writing into Shakespearean-style language. Type in the left-hand panel and the translated text appears as you write.
+A playful, browser-based translator that gives everyday writing a Shakespearean-inspired twist.
 
-## Run it
+## Try it
 
-Open `index.html` in a modern web browser. There is no build step, server, installation, or API key required; the translator runs locally in the browser.
+Open [Shake Your Spear](https://that-pr0.github.io/Shake-Your-Spear/) or open `index.html` in a modern browser. There is no build step, installation, API key, or server required.
 
-Or open [The GitHub Page](https://that-pr0.github.io/Shake-Your-Spear/)
 ## Features
 
 - Live translation as you type
-- Phrase-aware and word-based replacements, with capitalization and punctuation preserved
-- Random sentence button, clear button, character count, and copy-to-clipboard
+- Phrase-first rules for common expressions and conversational patterns
+- Context-aware second-person forms, including `you are → thou art` and `you have → thou hast`
+- Expanded vocabulary for everyday words, greetings, actions, feelings, and modern objects
+- Two translation styles: **Balanced** and **Extra dramatic**
+- Example prompts and random sentence generation
+- Capitalization and punctuation preservation
+- Character count, clear, and copy-to-clipboard controls
 - Responsive layout for desktop and mobile
 
-This is a lightweight rule-and-phrase-based translator for fun, not a complete or scholarly translation into Early Modern English. Words without a matching rule are left unchanged.
+## How it works
+
+The translator runs entirely in your browser using ordered phrase rules followed by a word dictionary. Longer expressions are handled before individual words so common phrases are less likely to be broken apart.
+
+This is a lightweight rule-based interpretation for fun, not a complete or historically exact translation into Early Modern English. Language is highly contextual, so some words and sentence structures may remain unchanged or produce playful rather than scholarly results.
