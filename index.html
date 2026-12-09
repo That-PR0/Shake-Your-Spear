@@ -1,41 +1,635 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#fbf7f0"><meta name="description" content="Turn everyday writing into Shakespearean-style language."><title>Shake Your Spear — Shakespearean Translator</title>
-<style>
-:root{--paper:#fbf7f0;--ink:#29251f;--muted:#756d61;--line:#ded5c8;--accent:#8b3f35;--panel:#fffdf9;--soft:#f1e9dd}*{box-sizing:border-box}body{margin:0;min-width:320px;min-height:100vh;background:var(--paper);color:var(--ink);font:16px/1.55 Georgia,serif}button,textarea,select{font:inherit}.page{width:min(1100px,calc(100% - 36px));margin:auto}header{display:flex;justify-content:space-between;padding:18px 0;border-bottom:1px solid var(--line);font:14px Arial,sans-serif}.brand{font-weight:800;color:var(--ink);text-decoration:none}.github{color:var(--muted);text-decoration:none}.intro{text-align:center;padding:45px 0 28px}.eyebrow{color:var(--accent);font:700 11px Arial,sans-serif;letter-spacing:2px;text-transform:uppercase}h1{margin:8px 0;font-size:clamp(34px,6vw,54px);line-height:1.08}.subtitle{color:var(--muted);font-size:17px}.toolbar,.bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px;font-family:Arial,sans-serif}.style-control{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:13px}.style-control select{padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}.examples,.actions{display:flex;gap:7px;flex-wrap:wrap}.example,.btn{border:1px solid var(--line);border-radius:7px;padding:7px 10px;background:var(--soft);color:var(--ink);font:12px Arial,sans-serif;cursor:pointer}.example{border-radius:999px;background:transparent;color:var(--muted)}.example:hover,.btn:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}.translator{display:grid;grid-template-columns:1fr 1fr;gap:14px}.panel{min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:13px;background:var(--panel);box-shadow:0 5px 18px #38251508}.panel-head,.panel-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 15px;font:700 12px Arial,sans-serif}.panel-head{border-bottom:1px solid var(--line);text-transform:uppercase;letter-spacing:.4px}.panel-head span,.panel-foot{color:var(--muted)}textarea{display:block;width:100%;min-height:260px;resize:vertical;padding:16px;border:0;outline:0;background:transparent;color:var(--ink);font:17px/1.65 Georgia,serif}textarea::placeholder{color:#aaa094}.panel-foot{border-top:1px solid var(--line);font-weight:400}.btn.primary{background:var(--accent);border-color:var(--accent);color:white}.btn:disabled{opacity:.45;cursor:not-allowed}.bottom{margin:14px 0 0}.hint,.status{font-size:12px;color:var(--muted)}.notes{margin:25px 0 34px;padding:14px 17px;border-left:3px solid var(--accent);background:#f3ece2;color:var(--muted);font-size:13px}.notes strong{color:var(--ink)}footer{padding:18px 0 25px;border-top:1px solid var(--line);text-align:center;color:var(--muted);font:12px Arial,sans-serif}@media(max-width:720px){.translator{grid-template-columns:1fr}.intro{padding:32px 0 22px}textarea{min-height:185px}.examples{width:100%}}
-</style></head><body><div class="page">
-<header><a class="brand" href="#">Shake Your Spear</a><a class="github" href="https://github.com/That-PR0/Shake-Your-Spear" target="_blank" rel="noopener noreferrer">View on GitHub ↗</a></header>
-<main><section class="intro"><p class="eyebrow">A little linguistic theatre</p><h1>Shakespearean Translator</h1><p class="subtitle">Give thy everyday words a most dramatic turn.</p></section>
-<div class="toolbar"><label class="style-control" for="style">Translation style <select id="style"><option value="balanced">Balanced</option><option value="dramatic">Extra dramatic</option></select></label><div class="examples" aria-label="Try an example"><button class="example" data-example="How are you? I hope you are having a wonderful day." type="button">A greeting</button><button class="example" data-example="I don't know what you are doing, but I love it!" type="button">A reaction</button><button class="example" data-example="Please give me my money before tomorrow." type="button">A request</button></div></div>
-<section class="translator" aria-label="Shakespearean translator">
-<div class="panel"><div class="panel-head"><label for="source">Modern English</label><span id="count">0 characters</span></div><textarea id="source" placeholder="Write something worthy of the stage..." spellcheck="true"></textarea><div class="panel-foot"><span>Enter thy words here</span><button class="btn" id="clear" type="button">Clear</button></div></div>
-<div class="panel"><div class="panel-head"><label for="result">Shakespearean English</label><span>Live translation</span></div><textarea id="result" placeholder="Thy translation shall appear here..." readonly aria-live="polite"></textarea><div class="panel-foot"><span class="status" id="status" role="status" aria-live="polite"></span><button class="btn primary" id="copy" type="button" disabled>Copy translation</button></div></div>
-</section><div class="bottom"><span class="hint">Translations update as thou writest.</span><button class="btn" id="random" type="button">✦ Generate a sentence</button></div>
-<aside class="notes"><strong>A note from the scribe:</strong> This is a playful, rule-based interpretation inspired by Shakespearean language—not a historically exact translation. Context matters, so some modern wording may remain unchanged.</aside></main><footer>Made for amusement, wordplay, and a touch of theatrical flair.</footer></div>
-<script>
-const phraseRules=[
-[/\bhow are you doing\b/gi,"how dost thou fare"],[/\bhow are you\b/gi,"how dost thou fare"],[/\bwhat are you doing\b/gi,"what dost thou do"],[/\bwhat do you think\b/gi,"what thinkest thou"],[/\bwhat do you want\b/gi,"what dost thou desire"],[/\bwhere are you\b/gi,"where art thou"],[/\bwho are you\b/gi,"who art thou"],[/\bdo you know\b/gi,"knowest thou"],[/\bdid you know\b/gi,"knewest thou"],[/\bcan you\b/gi,"canst thou"],[/\bwill you\b/gi,"wilt thou"],[/\bwould you\b/gi,"wouldst thou"],[/\byou are\b/gi,"thou art"],[/\byou were\b/gi,"thou wast"],[/\byou have\b/gi,"thou hast"],[/\byou had\b/gi,"thou hadst"],[/\byou do\b/gi,"thou dost"],[/\byou did\b/gi,"thou didst"],[/\byou will\b/gi,"thou wilt"],[/\byou shall\b/gi,"thou shalt"],[/\byou can\b/gi,"thou canst"],[/\byou would\b/gi,"thou wouldst"],[/\byou should\b/gi,"thou shouldst"],[/\bi do not know\b/gi,"I know not"],[/\bi don't know\b/gi,"I know not"],[/\bi am sorry\b/gi,"I beseech thy pardon"],[/\bi love you\b/gi,"I do love thee"],[/\bi miss you\b/gi,"I am bereft of thee"],[/\bthank you very much\b/gi,"I thank thee most heartily"],[/\bthank you\b/gi,"I thank thee"],[/\bgood morning\b/gi,"good morrow"],[/\bgood evening\b/gi,"good even"],[/\bgoodbye\b/gi,"fare thee well"],[/\bsee you later\b/gi,"until we meet again"],[/\bhave a good day\b/gi,"may fortune smile upon thee"],[/\bwhat is the matter\b/gi,"what aileth thee"],[/\bin my opinion\b/gi,"methinks"],[/\bas soon as possible\b/gi,"with all due haste"],[/\byou guys\b/gi,"ye"],[/\byou all\b/gi,"ye"],[/\bno way\b/gi,"by no means"]
-];
-const words={
-hello:"hark",hi:"hail",hey:"hark",goodbye:"farewell",bye:"farewell",you:"thou",your:"thy",yours:"thine",yourself:"thyself",
-are:"art",were:"wast",have:"hast",has:"hath",had:"hadst",does:"doth",do:"dost",did:"didst",will:"wilt",shall:"shalt",can:"canst",could:"couldst",would:"wouldst",should:"shouldst",
-"isn't":"is not","aren't":"art not","can't":"cannot","won't":"wilt not","don't":"do not","doesn't":"doth not","didn't":"didst not","you're":"thou art","you've":"thou hast","you'll":"thou wilt","it's":"'tis","that's":"that is",
-yes:"yea",no:"nay",okay:"very well",ok:"very well",please:"prithee",thanks:"gramercy",thank:"give thanks unto",sorry:"I pray thee, pardon me",
-friend:"good fellow",friends:"good fellows",people:"folk",person:"soul",man:"gentleman",woman:"lady",boy:"lad",girl:"lass",child:"youngling",children:"younglings",everyone:"all",everybody:"all",someone:"some soul",something:"somewhat",nothing:"naught",anything:"aught",everything:"all things",
-love:"adore",loved:"adored",beautiful:"beauteous",handsome:"comely",wonderful:"wondrous",amazing:"marvellous",great:"mighty",good:"fine",bad:"ill",happy:"merry",sad:"heavy-hearted",angry:"wroth",tired:"weary",afraid:"afeard",scared:"afeard",
-food:"victuals",money:"coin",house:"dwelling",home:"hearth",room:"chamber",king:"liege",queen:"sovereign",kingdom:"realm",
-speak:"declare",talk:"converse",tell:"recount",ask:"beseech",say:"speak",said:"quoth",think:"deem",want:"desire",need:"require",get:"obtain",give:"bestow",take:"seize",make:"fashion",look:"behold",see:"perceive",hear:"hearken",listen:"hearken",come:"approach",go:"depart",leave:"depart",help:"aid",stop:"cease",start:"commence",begin:"commence",end:"conclude",work:"labour",play:"frolic",eat:"feast",drink:"quaff",sleep:"slumber",walk:"stroll",run:"hasten",wait:"tarry",
-because:"for",before:"ere",after:"thereafter",often:"oft",always:"ever",never:"ne'er",tonight:"this night",today:"this day",tomorrow:"the morrow",yesterday:"yestereve",morning:"morn",evening:"eventide",now:"anon",soon:"shortly",perhaps:"perchance",maybe:"mayhap",very:"most",really:"forsooth",indeed:"forsooth",certainly:"assuredly",quickly:"with haste",where:"whither",why:"wherefore",here:"hither",there:"thither",
-smart:"witty",clever:"cunning",stupid:"foolish",computer:"mechanical marvel",phone:"speaking device",internet:"the great web",cool:"most excellent",awesome:"wondrous"
-};
-const dramatic={hello:"hail, noble soul",good:"most wondrous",bad:"most foul",love:"hold dear",angry:"consumed with ire",happy:"filled with mirth",sad:"sunk in sorrow",money:"precious coin",friend:"dearest companion",amazing:"truly marvellous",really:"in sooth",very:"exceeding",beautiful:"of rarest beauty"};
-const source=document.querySelector("#source"),result=document.querySelector("#result"),count=document.querySelector("#count"),copy=document.querySelector("#copy"),status=document.querySelector("#status"),style=document.querySelector("#style");
-const randomSentences=["How are you? I hope you are having a wonderful day.","I don't know what you are doing, but I love it!","Please give me my money before tomorrow.","My friend, this is the greatest idea I have ever heard.","Why are you angry? Come and eat with us tonight."];
-function matchCase(original,replacement){if(original.toUpperCase()===original&&/[A-Z]/.test(original))return replacement.toUpperCase();if(original[0]===original[0].toUpperCase())return replacement[0].toUpperCase()+replacement.slice(1);return replacement;}
-function translate(input){let output=input;for(const [pattern,replacement] of phraseRules)output=output.replace(pattern,match=>matchCase(match,replacement));const dictionary=style.value==="dramatic"?{...words,...dramatic}:words;const keys=Object.keys(dictionary).sort((a,b)=>b.length-a.length);const pattern=new RegExp("\\b(?:"+keys.join("|")+")\\b","gi");return output.replace(pattern,match=>matchCase(match,dictionary[match.toLowerCase()]||match));}
-function update(){const text=source.value,translated=translate(text);count.textContent=text.length.toLocaleString()+(text.length===1?" character":" characters");result.value=translated;copy.disabled=!translated.trim();status.textContent="";}
-source.addEventListener("input",update);style.addEventListener("change",update);
-document.querySelector("#clear").addEventListener("click",()=>{source.value="";update();source.focus();});
-document.querySelector("#random").addEventListener("click",()=>{source.value=randomSentences[Math.floor(Math.random()*randomSentences.length)];update();source.focus();});
-document.querySelectorAll("[data-example]").forEach(button=>button.addEventListener("click",()=>{source.value=button.dataset.example;update();source.focus();}));
-copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(result.value);status.textContent="Translation copied.";}catch{result.focus();result.select();status.textContent="Select the translation and copy it manually.";}});update();
-</script></body></html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#fbf7f0" />
+    <meta
+      name="description"
+      content="Turn everyday writing into Shakespearean-style language."
+    />
+    <title>Shake Your Spear — Shakespearean Translator</title>
+    <style>
+      :root {
+        --paper: #fbf7f0;
+        --ink: #29251f;
+        --muted: #756d61;
+        --line: #ded5c8;
+        --accent: #8b3f35;
+        --panel: #fffdf9;
+        --soft: #f1e9dd;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-width: 320px;
+        min-height: 100vh;
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          16px/1.55 Georgia,
+          serif;
+      }
+      button,
+      textarea,
+      select {
+        font: inherit;
+      }
+      .page {
+        width: min(1100px, calc(100% - 36px));
+        margin: auto;
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        padding: 18px 0;
+        border-bottom: 1px solid var(--line);
+        font:
+          14px Arial,
+          sans-serif;
+      }
+      .brand {
+        font-weight: 800;
+        color: var(--ink);
+        text-decoration: none;
+      }
+      .github {
+        color: var(--muted);
+        text-decoration: none;
+      }
+      .intro {
+        text-align: center;
+        padding: 45px 0 28px;
+      }
+      .eyebrow {
+        color: var(--accent);
+        font:
+          700 11px Arial,
+          sans-serif;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+      }
+      h1 {
+        margin: 8px 0;
+        font-size: clamp(34px, 6vw, 54px);
+        line-height: 1.08;
+      }
+      .subtitle {
+        color: var(--muted);
+        font-size: 17px;
+      }
+      .toolbar,
+      .bottom {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin: 0 0 12px;
+        font-family: Arial, sans-serif;
+      }
+      .style-control {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .style-control select {
+        padding: 8px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--panel);
+      }
+      .examples,
+      .actions {
+        display: flex;
+        gap: 7px;
+        flex-wrap: wrap;
+      }
+      .example,
+      .btn {
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        padding: 7px 10px;
+        background: var(--soft);
+        color: var(--ink);
+        font:
+          12px Arial,
+          sans-serif;
+        cursor: pointer;
+      }
+      .example {
+        border-radius: 999px;
+        background: transparent;
+        color: var(--muted);
+      }
+      .example:hover,
+      .btn:hover:not(:disabled) {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .translator {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+      .panel {
+        min-width: 0;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 13px;
+        background: var(--panel);
+        box-shadow: 0 5px 18px #38251508;
+      }
+      .panel-head,
+      .panel-foot {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 15px;
+        font:
+          700 12px Arial,
+          sans-serif;
+      }
+      .panel-head {
+        border-bottom: 1px solid var(--line);
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+      }
+      .panel-head span,
+      .panel-foot {
+        color: var(--muted);
+      }
+      textarea {
+        display: block;
+        width: 100%;
+        min-height: 260px;
+        resize: vertical;
+        padding: 16px;
+        border: 0;
+        outline: 0;
+        background: transparent;
+        color: var(--ink);
+        font:
+          17px/1.65 Georgia,
+          serif;
+      }
+      textarea::placeholder {
+        color: #aaa094;
+      }
+      .panel-foot {
+        border-top: 1px solid var(--line);
+        font-weight: 400;
+      }
+      .btn.primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: white;
+      }
+      .btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      .bottom {
+        margin: 14px 0 0;
+      }
+      .hint,
+      .status {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .notes {
+        margin: 25px 0 34px;
+        padding: 14px 17px;
+        border-left: 3px solid var(--accent);
+        background: #f3ece2;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .notes strong {
+        color: var(--ink);
+      }
+      footer {
+        padding: 18px 0 25px;
+        border-top: 1px solid var(--line);
+        text-align: center;
+        color: var(--muted);
+        font:
+          12px Arial,
+          sans-serif;
+      }
+      @media (max-width: 720px) {
+        .translator {
+          grid-template-columns: 1fr;
+        }
+        .intro {
+          padding: 32px 0 22px;
+        }
+        textarea {
+          min-height: 185px;
+        }
+        .examples {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <header>
+        <a class="brand" href="#">Shake Your Spear</a
+        ><a
+          class="github"
+          href="https://github.com/That-PR0/Shake-Your-Spear"
+          target="_blank"
+          rel="noopener noreferrer"
+          >View on GitHub ↗</a
+        >
+      </header>
+      <main>
+        <section class="intro">
+          <p class="eyebrow">A little linguistic theatre</p>
+          <h1>Shakespearean Translator</h1>
+          <p class="subtitle">Give thy everyday words a most dramatic turn.</p>
+        </section>
+        <div class="toolbar">
+          <label class="style-control" for="style"
+            >Translation style
+            <select id="style">
+              <option value="balanced">Balanced</option>
+              <option value="dramatic">Extra dramatic</option>
+            </select></label
+          >
+          <div class="examples" aria-label="Try an example">
+            <button
+              class="example"
+              data-example="How are you? I hope you are having a wonderful day."
+              type="button"
+            >
+              A greeting</button
+            ><button
+              class="example"
+              data-example="I don't know what you are doing, but I love it!"
+              type="button"
+            >
+              A reaction</button
+            ><button
+              class="example"
+              data-example="Please give me my money before tomorrow."
+              type="button"
+            >
+              A request
+            </button>
+          </div>
+        </div>
+        <section class="translator" aria-label="Shakespearean translator">
+          <div class="panel">
+            <div class="panel-head">
+              <label for="source">Modern English</label
+              ><span id="count">0 characters</span>
+            </div>
+            <textarea
+              id="source"
+              placeholder="Write something worthy of the stage..."
+              spellcheck="true"
+            ></textarea>
+            <div class="panel-foot">
+              <span>Enter thy words here</span
+              ><button class="btn" id="clear" type="button">Clear</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <label for="result">Shakespearean English</label
+              ><span>Live translation</span>
+            </div>
+            <textarea
+              id="result"
+              placeholder="Thy translation shall appear here..."
+              readonly
+              aria-live="polite"
+            ></textarea>
+            <div class="panel-foot">
+              <span
+                class="status"
+                id="status"
+                role="status"
+                aria-live="polite"
+              ></span
+              ><button class="btn primary" id="copy" type="button" disabled>
+                Copy translation
+              </button>
+            </div>
+          </div>
+        </section>
+        <div class="bottom">
+          <span class="hint">Translations update as thou writest.</span
+          ><button class="btn" id="random" type="button">
+            ✦ Generate a sentence
+          </button>
+        </div>
+        <aside class="notes">
+          <strong>A note from the scribe:</strong> This is a playful, rule-based
+          interpretation inspired by Shakespearean language—not a historically
+          exact translation. Context matters, so some modern wording may remain
+          unchanged.
+        </aside>
+      </main>
+      <footer>
+        Made for amusement, wordplay, and a touch of theatrical flair.
+      </footer>
+    </div>
+    <script>
+      const phraseRules = [
+        [/\bhow are you doing\b/gi, "how dost thou fare"],
+        [/\bhow are you\b/gi, "how dost thou fare"],
+        [/\bwhat are you doing\b/gi, "what dost thou do"],
+        [/\bwhat do you think\b/gi, "what thinkest thou"],
+        [/\bwhat do you want\b/gi, "what dost thou desire"],
+        [/\bwhere are you\b/gi, "where art thou"],
+        [/\bwho are you\b/gi, "who art thou"],
+        [/\bdo you know\b/gi, "knowest thou"],
+        [/\bdid you know\b/gi, "knewest thou"],
+        [/\bcan you\b/gi, "canst thou"],
+        [/\bwill you\b/gi, "wilt thou"],
+        [/\bwould you\b/gi, "wouldst thou"],
+        [/\byou are\b/gi, "thou art"],
+        [/\byou were\b/gi, "thou wast"],
+        [/\byou have\b/gi, "thou hast"],
+        [/\byou had\b/gi, "thou hadst"],
+        [/\byou do\b/gi, "thou dost"],
+        [/\byou did\b/gi, "thou didst"],
+        [/\byou will\b/gi, "thou wilt"],
+        [/\byou shall\b/gi, "thou shalt"],
+        [/\byou can\b/gi, "thou canst"],
+        [/\byou would\b/gi, "thou wouldst"],
+        [/\byou should\b/gi, "thou shouldst"],
+        [/\bi do not know\b/gi, "I know not"],
+        [/\bi don't know\b/gi, "I know not"],
+        [/\bi am sorry\b/gi, "I beseech thy pardon"],
+        [/\bi love you\b/gi, "I do love thee"],
+        [/\bi miss you\b/gi, "I am bereft of thee"],
+        [/\bthank you very much\b/gi, "I thank thee most heartily"],
+        [/\bthank you\b/gi, "I thank thee"],
+        [/\bgood morning\b/gi, "good morrow"],
+        [/\bgood evening\b/gi, "good even"],
+        [/\bgoodbye\b/gi, "fare thee well"],
+        [/\bsee you later\b/gi, "until we meet again"],
+        [/\bhave a good day\b/gi, "may fortune smile upon thee"],
+        [/\bwhat is the matter\b/gi, "what aileth thee"],
+        [/\bin my opinion\b/gi, "methinks"],
+        [/\bas soon as possible\b/gi, "with all due haste"],
+        [/\byou guys\b/gi, "ye"],
+        [/\byou all\b/gi, "ye"],
+        [/\bno way\b/gi, "by no means"],
+      ];
+      const words = {
+        hello: "hark",
+        hi: "hail",
+        hey: "hark",
+        goodbye: "farewell",
+        bye: "farewell",
+        you: "thou",
+        your: "thy",
+        yours: "thine",
+        yourself: "thyself",
+        are: "art",
+        were: "wast",
+        have: "hast",
+        has: "hath",
+        had: "hadst",
+        does: "doth",
+        do: "dost",
+        did: "didst",
+        will: "wilt",
+        shall: "shalt",
+        can: "canst",
+        could: "couldst",
+        would: "wouldst",
+        should: "shouldst",
+        "isn't": "is not",
+        "aren't": "art not",
+        "can't": "cannot",
+        "won't": "wilt not",
+        "don't": "do not",
+        "doesn't": "doth not",
+        "didn't": "didst not",
+        "you're": "thou art",
+        "you've": "thou hast",
+        "you'll": "thou wilt",
+        "it's": "'tis",
+        "that's": "that is",
+        yes: "yea",
+        no: "nay",
+        okay: "very well",
+        ok: "very well",
+        please: "prithee",
+        thanks: "gramercy",
+        thank: "give thanks unto",
+        sorry: "I pray thee, pardon me",
+        friend: "good fellow",
+        friends: "good fellows",
+        people: "folk",
+        person: "soul",
+        man: "gentleman",
+        woman: "lady",
+        boy: "lad",
+        girl: "lass",
+        child: "youngling",
+        children: "younglings",
+        everyone: "all",
+        everybody: "all",
+        someone: "some soul",
+        something: "somewhat",
+        nothing: "naught",
+        anything: "aught",
+        everything: "all things",
+        love: "adore",
+        loved: "adored",
+        beautiful: "beauteous",
+        handsome: "comely",
+        wonderful: "wondrous",
+        amazing: "marvellous",
+        great: "mighty",
+        good: "fine",
+        bad: "ill",
+        happy: "merry",
+        sad: "heavy-hearted",
+        angry: "wroth",
+        tired: "weary",
+        afraid: "afeard",
+        scared: "afeard",
+        food: "victuals",
+        money: "coin",
+        house: "dwelling",
+        home: "hearth",
+        room: "chamber",
+        king: "liege",
+        queen: "sovereign",
+        kingdom: "realm",
+        speak: "declare",
+        talk: "converse",
+        tell: "recount",
+        ask: "beseech",
+        say: "speak",
+        said: "quoth",
+        think: "deem",
+        want: "desire",
+        need: "require",
+        get: "obtain",
+        give: "bestow",
+        take: "seize",
+        make: "fashion",
+        look: "behold",
+        see: "perceive",
+        hear: "hearken",
+        listen: "hearken",
+        come: "approach",
+        go: "depart",
+        leave: "depart",
+        help: "aid",
+        stop: "cease",
+        start: "commence",
+        begin: "commence",
+        end: "conclude",
+        work: "labour",
+        play: "frolic",
+        eat: "feast",
+        drink: "quaff",
+        sleep: "slumber",
+        walk: "stroll",
+        run: "hasten",
+        wait: "tarry",
+        because: "for",
+        before: "ere",
+        after: "thereafter",
+        often: "oft",
+        always: "ever",
+        never: "ne'er",
+        tonight: "this night",
+        today: "this day",
+        tomorrow: "the morrow",
+        yesterday: "yestereve",
+        morning: "morn",
+        evening: "eventide",
+        now: "anon",
+        soon: "shortly",
+        perhaps: "perchance",
+        maybe: "mayhap",
+        very: "most",
+        really: "forsooth",
+        indeed: "forsooth",
+        certainly: "assuredly",
+        quickly: "with haste",
+        where: "whither",
+        why: "wherefore",
+        here: "hither",
+        there: "thither",
+        smart: "witty",
+        clever: "cunning",
+        stupid: "foolish",
+        computer: "mechanical marvel",
+        phone: "speaking device",
+        internet: "the great web",
+        cool: "most excellent",
+        awesome: "wondrous",
+      };
+      const dramatic = {
+        hello: "hail, noble soul",
+        good: "most wondrous",
+        bad: "most foul",
+        love: "hold dear",
+        angry: "consumed with ire",
+        happy: "filled with mirth",
+        sad: "sunk in sorrow",
+        money: "precious coin",
+        friend: "dearest companion",
+        amazing: "truly marvellous",
+        really: "in sooth",
+        very: "exceeding",
+        beautiful: "of rarest beauty",
+      };
+      const source = document.querySelector("#source"),
+        result = document.querySelector("#result"),
+        count = document.querySelector("#count"),
+        copy = document.querySelector("#copy"),
+        status = document.querySelector("#status"),
+        style = document.querySelector("#style");
+      const randomSentences = [
+        "How are you? I hope you are having a wonderful day.",
+        "I don't know what you are doing, but I love it!",
+        "Please give me my money before tomorrow.",
+        "My friend, this is the greatest idea I have ever heard.",
+        "Why are you angry? Come and eat with us tonight.",
+      ];
+      function matchCase(original, replacement) {
+        if (original.toUpperCase() === original && /[A-Z]/.test(original))
+          return replacement.toUpperCase();
+        if (original[0] === original[0].toUpperCase())
+          return replacement[0].toUpperCase() + replacement.slice(1);
+        return replacement;
+      }
+      function translate(input) {
+        let output = input;
+        for (const [pattern, replacement] of phraseRules)
+          output = output.replace(pattern, (match) =>
+            matchCase(match, replacement),
+          );
+        const dictionary =
+          style.value === "dramatic" ? { ...words, ...dramatic } : words;
+        const keys = Object.keys(dictionary).sort(
+          (a, b) => b.length - a.length,
+        );
+        const pattern = new RegExp("\\b(?:" + keys.join("|") + ")\\b", "gi");
+        return output.replace(pattern, (match) =>
+          matchCase(match, dictionary[match.toLowerCase()] || match),
+        );
+      }
+      function update() {
+        const text = source.value,
+          translated = translate(text);
+        count.textContent =
+          text.length.toLocaleString() +
+          (text.length === 1 ? " character" : " characters");
+        result.value = translated;
+        copy.disabled = !translated.trim();
+        status.textContent = "";
+      }
+      source.addEventListener("input", update);
+      style.addEventListener("change", update);
+      document.querySelector("#clear").addEventListener("click", () => {
+        source.value = "";
+        update();
+        source.focus();
+      });
+      document.querySelector("#random").addEventListener("click", () => {
+        source.value =
+          randomSentences[Math.floor(Math.random() * randomSentences.length)];
+        update();
+        source.focus();
+      });
+      document.querySelectorAll("[data-example]").forEach((button) =>
+        button.addEventListener("click", () => {
+          source.value = button.dataset.example;
+          update();
+          source.focus();
+        }),
+      );
+      copy.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(result.value);
+          status.textContent = "Translation copied.";
+        } catch {
+          result.focus();
+          result.select();
+          status.textContent = "Select the translation and copy it manually.";
+        }
+      });
+      update();
+    </script>
+  </body>
+</html>
