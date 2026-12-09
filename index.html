@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Turn everyday words into a little Shakespearean drama.">
+  <title>Shake Your Spear — Shakespearean translator</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      color: #222;
+      background: #fff;
+      font-family: Arial, sans-serif;
+      line-height: 1.5;
+    }
+
+    button, textarea { font: inherit; }
+
+    .page {
+      width: min(1050px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 0;
+      border-bottom: 1px solid #ddd;
+    }
+
+    .brand {
+      color: #222;
+      font-size: 18px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .github-link {
+      color: #444;
+      font-size: 14px;
+    }
+
+    .intro {
+      margin: 34px 0 24px;
+      text-align: center;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(28px, 4vw, 36px);
+      line-height: 1.2;
+    }
+
+    .intro-copy {
+      margin: 0;
+      color: #555;
+    }
+
+    .translator {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .panel {
+      min-width: 0;
+    }
+
+    .panel-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .language {
+      color: #444;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .clear-button, .copy-button {
+      padding: 5px 9px;
+      border: 1px solid #999;
+      border-radius: 3px;
+      color: #222;
+      background: #f5f5f5;
+      cursor: pointer;
+    }
+
+    .clear-button:hover, .copy-button:hover:not(:disabled) {
+      background: #eee;
+    }
+
+    .copy-button:disabled {
+      cursor: not-allowed;
+      opacity: .55;
+    }
+
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 250px;
+      resize: vertical;
+      padding: 9px;
+      border: 1px solid #999;
+      border-radius: 2px;
+      color: #222;
+      background: #fff;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    textarea::placeholder { color: #777; }
+
+    .panel-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .character-count, .copy-status {
+      color: #666;
+      font-size: 12px;
+    }
+
+    .copy-status { min-height: 14px; }
+
+    .translator-tools {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .random-button {
+      padding: 5px 9px;
+      border: 1px solid #999;
+      border-radius: 3px;
+      color: #333;
+      background: #f5f5f5;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .random-button:hover {
+      background: #eee;
+    }
+
+    .footnote {
+      margin: 24px 0;
+      color: #666;
+      font-size: 12px;
+    }
+
+    @media (max-width: 700px) {
+      .translator { grid-template-columns: 1fr; }
+      textarea { min-height: 170px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Shake Your Spear home">
+        Shake Your Spear
+      </a>
+      <a class="github-link" href="https://github.com/That-PR0" target="_blank" rel="noopener noreferrer">GitHub: @That-PR0</a>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="page-title">
+        <h1 id="page-title">Shakespearean Translator</h1>
+        <p class="intro-copy">Probably inaccurate. Definitely dramatic.</p>
+      </section>
+
+      <section class="translator" aria-label="Shakespearean translator">
+        <div class="panel">
+          <div class="panel-heading">
+            <label class="language" for="source">English goes here...</label>
+            <button class="clear-button" id="clear" type="button" aria-label="Clear your text">Clear</button>
+          </div>
+          <textarea id="source" placeholder="Type something here..." spellcheck="true" aria-describedby="character-count"></textarea>
+          <div class="panel-footer">
+            <span class="character-count" id="character-count">0 characters</span>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-heading">
+            <label class="language" for="result">Shakespearean goes here...</label>
+            <button class="copy-button" id="copy" type="button" disabled>
+              Copy
+            </button>
+          </div>
+          <textarea class="result" id="result" placeholder="Your translation will appear here..." readonly aria-live="polite" aria-label="Shakespearean translation"></textarea>
+          <div class="panel-footer">
+            <span class="copy-status" id="copy-status" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+      </section>
+
+      <div class="translator-tools">
+        <button class="random-button" id="random" type="button">Generate random sentence</button>
+      </div>
+    </main>
+
+    <footer class="footnote">Just for laughs. This is a basic word-and-phrase translator, so some words may stay unchanged.</footer>
+  </div>
+
+  <script>
+    const phrases = {
+      "how are you": "how dost thou fare",
+      "what are you doing": "what dost thou do",
+      "good morning": "good morrow",
+      "good evening": "good even",
+      "thank you": "I thank thee",
+      "i love you": "I do love thee",
+      "i don't know": "I know not",
+      "i do not know": "I know not",
+      "don't know": "know not",
+      "how do you do": "how dost thou fare",
+      "what is the matter": "what aileth thee",
+      "see you later": "fare thee well",
+      "have a good day": "fare thee well",
+      "to do": "to do"
+    };
+
+    const words = {
+      "hello": "hark",
+      "hi": "hail",
+      "hey": "hark",
+      "goodbye": "farewell",
+      "friend": "good fellow",
+      "friends": "good fellows",
+      "you": "thou",
+      "your": "thy",
+      "yours": "thine",
+      "yourself": "thyself",
+      "my": "my",
+      "are": "art",
+      "were": "wast",
+      "have": "hast",
+      "has": "hath",
+      "do": "dost",
+      "does": "doth",
+      "did": "didst",
+      "will": "wilt",
+      "shall": "shalt",
+      "can": "canst",
+      "would": "wouldst",
+      "should": "shouldst",
+      "isn't": "is not",
+      "can't": "cannot",
+      "don't": "do not",
+      "not": "not",
+      "yes": "yea",
+      "okay": "very well",
+      "ok": "very well",
+      "love": "adore",
+      "beautiful": "beauteous",
+      "handsome": "comely",
+      "wonderful": "wondrous",
+      "amazing": "marvellous",
+      "great": "mighty",
+      "good": "fine",
+      "bad": "ill",
+      "happy": "merry",
+      "sad": "heavy-hearted",
+      "angry": "wroth",
+      "tired": "weary",
+      "food": "victuals",
+      "money": "coin",
+      "house": "dwelling",
+      "home": "hearth",
+      "king": "liege",
+      "queen": "sovereign",
+      "boy": "lad",
+      "girl": "lass",
+      "child": "youngling",
+      "children": "younglings",
+      "speak": "declare",
+      "talk": "converse",
+      "tell": "beseech",
+      "ask": "prithee",
+      "please": "prithee",
+      "thanks": "gramercy",
+      "thank": "give thanks unto",
+      "sorry": "I pray thee, pardon me",
+      "because": "for",
+      "before": "ere",
+      "often": "oft",
+      "always": "ever",
+      "never": "ne'er",
+      "nothing": "naught",
+      "something": "somewhat",
+      "everyone": "all",
+      "everybody": "all",
+      "tonight": "this night",
+      "today": "this day",
+      "tomorrow": "the morrow",
+      "morning": "morn",
+      "perhaps": "perchance",
+      "maybe": "mayhap",
+      "very": "most",
+      "really": "forsooth",
+      "indeed": "forsooth",
+      "what": "what",
+      "where": "whither",
+      "why": "wherefore"
+    };
+
+    const source = document.querySelector("#source");
+    const result = document.querySelector("#result");
+    const count = document.querySelector("#character-count");
+    const copyButton = document.querySelector("#copy");
+    const copyStatus = document.querySelector("#copy-status");
+    const translations = { ...words, ...phrases };
+    const randomSentences = [
+      "I have misplaced my lunch and blame the moon.",
+      "Please stop stealing my snacks, you absolute rascal.",
+      "This meeting could have been an email.",
+      "I am tired and would like to go home.",
+      "Why is there a tiny hat on the cat?"
+    ];
+    const alternatives = Object.keys(translations)
+      .sort((a, b) => b.length - a.length)
+      .map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+      .join("|");
+    const translationPattern = new RegExp("\\b(?:" + alternatives + ")\\b", "gi");
+
+    function preserveCase(original, translated) {
+      if (original === original.toUpperCase()) return translated.toUpperCase();
+      if (original[0] === original[0].toUpperCase()) {
+        return translated[0].toUpperCase() + translated.slice(1);
+      }
+      return translated;
+    }
+
+    function translate(text) {
+      return text.replace(translationPattern, (match) => {
+        const replacement = translations[match.toLowerCase()];
+        return replacement ? preserveCase(match, replacement) : match;
+      });
+    }
+
+    function update() {
+      const text = source.value;
+      const translated = translate(text);
+      count.textContent = text.length + (text.length === 1 ? " character" : " characters");
+      result.value = translated;
+      copyButton.disabled = !translated;
+      copyStatus.textContent = "";
+    }
+
+    source.addEventListener("input", update);
+    document.querySelector("#clear").addEventListener("click", () => {
+      source.value = "";
+      update();
+      source.focus();
+    });
+
+    document.querySelector("#random").addEventListener("click", () => {
+      const sentence = randomSentences[Math.floor(Math.random() * randomSentences.length)];
+      source.value = sentence;
+      update();
+      source.focus();
+    });
+
+    copyButton.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(result.value);
+        copyStatus.textContent = "Copied to clipboard.";
+      } catch {
+        copyStatus.textContent = "Could not copy. Please select and copy the text.";
+      }
+    });
+
+    update();
+  </script>
+</body>
+</html>
